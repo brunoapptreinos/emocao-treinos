@@ -344,7 +344,7 @@ function mostrarCarta(){
   <div id="balao">${cartaVirada?esc(verso.t):esc(it.cena)}</div>
   <div id="pergunta">${cartaVirada?esc((it.explicacao===verso.t||it.explicacao===verso.t+'.')?'Confere com a sua resposta.':it.explicacao):(falar?'🗣️ Fale a resposta. ':'')+esc(it.pergunta)}</div>
   <div id="feedback"></div></div>
-  <div id="opcoes" class="${ops.length>4?'muitos':''}">${cartaVirada
+  <div id="opcoes">${cartaVirada
     ? `<button class="opcao" id="acertei">✓ Acertei</button>
        <button class="opcao" id="ainda-nao">↩ Ainda não — tenta de novo</button>`
     : `<button class="opcao" id="revelar">${falar?'Já falei — mostrar resposta esperada':'Virar carta 🔄'}</button>`}
@@ -410,8 +410,11 @@ function responder(btn,it){
     const _certas=app.querySelectorAll('.opcao[data-ok="1"]').length;
     const _erradas=app.querySelectorAll('.opcao[data-ok="0"]').length;
     if(_certas>1&&_erradas>0&&!btn.classList.contains('certa')){
-      btn.classList.add('certa');btn.disabled=true;
-      if(!btn.textContent.startsWith('✓'))btn.textContent='✓ '+btn.textContent;
+      /* opcao certa repetida identica no original: tocar uma marca as iguais */
+      const _txt=btn.textContent.replace(/^✓ /,'');
+      app.querySelectorAll('.opcao[data-ok="1"]').forEach(b=>{
+        if(b.textContent.replace(/^✓ /,'')===_txt){b.classList.add('certa');b.disabled=true;
+          if(!b.textContent.startsWith('✓'))b.textContent='✓ '+b.textContent;}});
       const _feitas=app.querySelectorAll('.opcao.certa').length;
       if(_feitas<_certas){fb.className='ok';
         fb.textContent='Isso! Tem mais '+(_certas-_feitas===1?'uma certa':'certas')+'. Continue.';
